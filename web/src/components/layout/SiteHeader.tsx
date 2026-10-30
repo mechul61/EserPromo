@@ -21,7 +21,7 @@ export async function SiteHeader({ searchQuery = "" }: { searchQuery?: string })
   ]);
 
   return (
-    <header className="border-b border-line bg-white">
+    <header className="relative z-40 border-b border-line bg-white">
       <div className="container-ep grid grid-cols-1 items-center gap-3 py-4 lg:grid-cols-[220px_minmax(0,1fr)_auto]">
         <div className="flex justify-center lg:justify-start">
           <Logo size="md" />
