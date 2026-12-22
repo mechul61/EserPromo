@@ -148,8 +148,8 @@ export default async function AdminOrdersPage() {
     },
     {
       label: "Site Ziyareti",
-      value: weekTraffic.pageViews.toLocaleString("tr-TR"),
-      delta: pct(weekTraffic.pageViews, prevWeekTraffic.pageViews),
+      value: weekTraffic.visitors.toLocaleString("tr-TR"),
+      delta: pct(weekTraffic.visitors, prevWeekTraffic.visitors),
       color: "bg-[#14b8a6]",
       icon: "visits",
     },

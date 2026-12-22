@@ -31,14 +31,15 @@ export async function recordPageView(visitorId: string) {
       update: { pageViews: { increment: 1 } },
     });
 
-    try {
-      await tx.siteVisitorDay.create({ data: { id, day } });
+    const inserted = await tx.siteVisitorDay.createMany({
+      data: [{ id, day }],
+      skipDuplicates: true,
+    });
+    if (inserted.count > 0) {
       await tx.siteAnalyticsDay.update({
         where: { day },
         data: { visitors: { increment: 1 } },
       });
-    } catch {
-      // Aynı ziyaretçi aynı gün tekrar sayılmaz
     }
   });
 }

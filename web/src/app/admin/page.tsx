@@ -241,11 +241,11 @@ export default async function AdminHomePage({ searchParams }: { searchParams?: S
     },
     {
       label: "Site Ziyareti",
-      value: weekTraffic.pageViews.toLocaleString("tr-TR"),
+      value: weekTraffic.visitors.toLocaleString("tr-TR"),
       href: "/admin",
       Icon: Eye,
       color: "bg-[#14b8a6]",
-      delta: pct(weekTraffic.pageViews, prevWeekTraffic.pageViews),
+      delta: pct(weekTraffic.visitors, prevWeekTraffic.visitors),
     },
   ] as const;
 
