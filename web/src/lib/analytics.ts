@@ -44,10 +44,70 @@ export async function recordPageView(visitorId: string) {
   });
 }
 
-export async function sumAnalyticsRange(fromDay: string, toDayExclusive: string) {
-  const rows = await prisma.siteAnalyticsDay.findMany({
-    where: { day: { gte: fromDay, lt: toDayExclusive } },
+const BASELINE_KEY = "analytics.baseline";
+
+type AnalyticsBaseline = { day: string; pageViews: number; visitors: number };
+
+/** Sayaç sıfırlandığında o anki toplam, sonraki okumalardan çıkarılır. */
+async function readBaseline(): Promise<AnalyticsBaseline | null> {
+  const row = await prisma.siteSetting.findUnique({ where: { key: BASELINE_KEY } });
+  if (!row) return null;
+  try {
+    const parsed = JSON.parse(row.value) as Partial<AnalyticsBaseline>;
+    if (!parsed.day) return null;
+    return {
+      day: parsed.day,
+      pageViews: Number(parsed.pageViews) || 0,
+      visitors: Number(parsed.visitors) || 0,
+    };
+  } catch {
+    return null;
+  }
+}
+
+function applyBaseline<T extends { day: string; pageViews: number; visitors: number }>(
+  rows: T[],
+  baseline: AnalyticsBaseline | null,
+): T[] {
+  if (!baseline) return rows;
+  return rows
+    .filter((row) => row.day >= baseline.day)
+    .map((row) =>
+      row.day === baseline.day
+        ? {
+            ...row,
+            pageViews: Math.max(0, row.pageViews - baseline.pageViews),
+            visitors: Math.max(0, row.visitors - baseline.visitors),
+          }
+        : row,
+    );
+}
+
+/** Mevcut toplamları taban olarak kaydeder; bundan sonra sayaç bu andan başlar. */
+export async function resetAnalyticsCounters() {
+  const day = analyticsDayKey();
+  const today = await prisma.siteAnalyticsDay.findUnique({ where: { day } });
+  const baseline: AnalyticsBaseline = {
+    day,
+    pageViews: today?.pageViews ?? 0,
+    visitors: today?.visitors ?? 0,
+  };
+  await prisma.siteSetting.upsert({
+    where: { key: BASELINE_KEY },
+    create: { key: BASELINE_KEY, value: JSON.stringify(baseline) },
+    update: { value: JSON.stringify(baseline) },
   });
+  return baseline;
+}
+
+export async function sumAnalyticsRange(fromDay: string, toDayExclusive: string) {
+  const baseline = await readBaseline();
+  const rows = applyBaseline(
+    await prisma.siteAnalyticsDay.findMany({
+      where: { day: { gte: fromDay, lt: toDayExclusive } },
+    }),
+    baseline,
+  );
   return rows.reduce(
     (acc, row) => {
       acc.pageViews += row.pageViews;
@@ -59,8 +119,10 @@ export async function sumAnalyticsRange(fromDay: string, toDayExclusive: string)
 }
 
 export async function listAnalyticsDays(fromDay: string, toDayExclusive: string) {
-  return prisma.siteAnalyticsDay.findMany({
+  const baseline = await readBaseline();
+  const rows = await prisma.siteAnalyticsDay.findMany({
     where: { day: { gte: fromDay, lt: toDayExclusive } },
     orderBy: { day: "asc" },
   });
+  return applyBaseline(rows, baseline);
 }
