@@ -29,6 +29,7 @@ export function PageViewBeacon() {
     ) {
       return;
     }
+    if (navigator.webdriver) return;
 
     const vid = visitorId();
     void fetch("/api/analytics/pageview/", {

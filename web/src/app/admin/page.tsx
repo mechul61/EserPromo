@@ -284,9 +284,9 @@ export default async function AdminHomePage({ searchParams }: { searchParams?: S
       visitors: row?.visitors ?? 0,
     };
   });
-  const maxTrafficViews = Math.max(1, ...last7Traffic.map((item) => item.views));
+  const maxTrafficViews = Math.max(1, ...last7Traffic.map((item) => item.visitors));
   const trafficLine = last7Traffic
-    .map((item, i) => `${18 + i * 62},${78 - (item.views / maxTrafficViews) * 52}`)
+    .map((item, i) => `${18 + i * 62},${78 - (item.visitors / maxTrafficViews) * 52}`)
     .join(" ");
   const conversionRate =
     weekTraffic.visitors > 0 ? (thisWeekOrders / weekTraffic.visitors) * 100 : 0;
@@ -632,11 +632,11 @@ export default async function AdminHomePage({ searchParams }: { searchParams?: S
           </div>
           <div className="flex items-end gap-2">
             <p className="text-[28px] font-extrabold leading-none text-[#0f172a]">
-              {weekTraffic.pageViews.toLocaleString("tr-TR")}
+              {weekTraffic.visitors.toLocaleString("tr-TR")}
             </p>
-            <Delta value={pct(weekTraffic.pageViews, prevWeekTraffic.pageViews)} />
+            <Delta value={pct(weekTraffic.visitors, prevWeekTraffic.visitors)} />
           </div>
-          <p className="mt-1 text-[12px] text-[#94a3b8]">Seçili dönem sayfa görüntüleme</p>
+          <p className="mt-1 text-[12px] text-[#94a3b8]">Seçili dönem tekil ziyaretçi</p>
           <svg viewBox="0 0 400 96" className="mt-3 h-[92px] w-full">
             <polyline fill="rgba(20,184,166,0.14)" stroke="none" points={`18,96 ${trafficLine} 390,96`} />
             <polyline fill="none" stroke="#14b8a6" strokeWidth="3" strokeLinejoin="round" points={trafficLine} />
