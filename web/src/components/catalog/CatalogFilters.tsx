@@ -71,6 +71,8 @@ export function CatalogFilters({ basePath, query, colors, sizes, clearHref }: Pr
                 <Link
                   key={`swatch-${color.key}`}
                   href={toggleHref(basePath, query, "renk", color.key)}
+                  prefetch={false}
+                  rel="nofollow"
                   aria-label={color.label}
                   className={`size-[22px] rounded-[4px] border ${
                     active ? "border-navy ring-1 ring-navy" : "border-black/15"
@@ -87,6 +89,8 @@ export function CatalogFilters({ basePath, query, colors, sizes, clearHref }: Pr
                 <li key={color.key}>
                   <Link
                     href={toggleHref(basePath, query, "renk", color.key)}
+                    prefetch={false}
+                    rel="nofollow"
                     className={`flex items-center gap-2 text-[12px] ${active ? "font-bold text-navy" : "text-[#333]"}`}
                   >
                     <span
@@ -120,6 +124,7 @@ export function CatalogFilters({ basePath, query, colors, sizes, clearHref }: Pr
       <div className="p-3.5">
         <Link
           href={clearHref ?? basePath}
+          prefetch={false}
           className="flex h-9 items-center justify-center rounded-sm border border-[#d5d8de] bg-white text-[11px] font-extrabold tracking-wide text-[#6b7280] hover:border-navy hover:text-navy"
         >
           FİLTRELERİ TEMİZLE
@@ -141,7 +146,7 @@ function CheckRow({
   checked: boolean;
 }) {
   return (
-    <Link href={href} className="mb-1.5 flex items-center gap-2 text-[12px] text-[#333] last:mb-0">
+    <Link href={href} prefetch={false} rel="nofollow" className="mb-1.5 flex items-center gap-2 text-[12px] text-[#333] last:mb-0">
       <span
         className={`flex size-[14px] items-center justify-center rounded-[2px] border ${
           checked ? "border-navy bg-navy" : "border-[#c5cad1] bg-white"

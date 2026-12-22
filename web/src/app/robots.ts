@@ -20,6 +20,8 @@ export default async function robots(): Promise<MetadataRoute.Robots> {
           "/admin",
           "/api/",
           "/arama/",
+          "/*?*renk=",
+          "/*?*ebat=",
           "/hesabim",
           "/giris",
           "/kayit",
