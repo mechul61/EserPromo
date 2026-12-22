@@ -395,24 +395,35 @@ export async function syncStockPrices(onProgress: OnProgress = noop) {
 
   try {
     onProgress({ runId: run.id, phase: "Stok ve fiyat çekiliyor…", done: 0, total: 0 });
+    type StockPriceItem = {
+      urun_id?: number | string;
+      urun_fiyat?: string | number;
+      urun_fiyat_virgul?: string;
+      fiyat_kdv?: number | string;
+      toplam_stok?: number | string;
+      merkez_stok?: number | string;
+      mstok?: number | string;
+      istok?: number | string;
+      tstok?: number | string;
+    };
     const result = await client.query<
-      Array<{
-        urun_id: number;
-        urun_fiyat?: string | number;
-        urun_fiyat_virgul?: string;
-        fiyat_kdv?: number | string;
-        toplam_stok?: number | string;
-        mstok?: number | string;
-        istok?: number | string;
-        tstok?: number | string;
-      }> | { Hata: string }
+      StockPriceItem[] | Record<string, StockPriceItem> | { Hata: string }
     >("tum_stok_fiyatlar");
 
     if (result && typeof result === "object" && "Hata" in result) {
       throw new Error(`API Hata: ${(result as { Hata: string }).Hata}`);
     }
 
-    const items = Array.isArray(result) ? result : [];
+    const items: StockPriceItem[] = Array.isArray(result)
+      ? result
+      : result && typeof result === "object"
+        ? Object.entries(result as Record<string, StockPriceItem>)
+            .filter(([, value]) => value && typeof value === "object")
+            .map(([key, value]) => ({ ...value, urun_id: value.urun_id ?? key }))
+        : [];
+    if (items.length === 0) {
+      throw new Error("API stok/fiyat listesi boş döndü");
+    }
     const { parseEtkinPrice, toInt } = await import("./types");
 
     for (let i = 0; i < items.length; i++) {
@@ -433,7 +444,7 @@ export async function syncStockPrices(onProgress: OnProgress = noop) {
           price: parseEtkinPrice(item.urun_fiyat ?? item.urun_fiyat_virgul),
           vatRate: toInt(item.fiyat_kdv, 20),
           stockTotal: nextStock,
-          stockCenter: toInt(item.mstok),
+          stockCenter: toInt(item.merkez_stok ?? item.mstok),
           stockIstanbul: toInt(item.istok),
           stockTopkapi: toInt(item.tstok),
         },
